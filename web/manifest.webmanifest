@@ -1,0 +1,11 @@
+{
+  "name": "DrumPedal",
+  "short_name": "DrumPedal",
+  "description": "Caja de ritmos para tocar en directo",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111418",
+  "theme_color": "#111418",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

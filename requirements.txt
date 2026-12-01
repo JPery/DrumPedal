@@ -1,0 +1,8 @@
+numpy
+sounddevice
+mido
+python-rtmidi
+tomli; python_version < "3.11"
+# Solo en Raspberry Pi, para pulsadores GPIO:
+# gpiozero
+# lgpio

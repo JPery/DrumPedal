@@ -1,0 +1,40 @@
+# Rejilla: cada carácter es una semicorchea.  - silencio   . suave   x normal   X acento
+# Las barras | son solo para leer mejor los tiempos.
+# Instrumentos: bd bombo, sn caja, hh charles, oh charles abierto, cr crash,
+#               rd ride, t1 t2 t3 toms, st baquetas
+name = "Rock"
+tempo = 108
+
+[[section]]
+name = "Estrofa"
+[section.main]
+hh = "x-x-|x-x-|x-x-|x-x-"
+sn = "----|X---|----|X---"
+bd = "X---|----|X-x-|----"
+# Los fills se escriben como un compás entero; al pisar el botón solo suena
+# el final (último tiempo, o más si pisas varias veces).
+[[section.fill]]
+sn = "----|X---|xxxx|----"
+t1 = "----|----|----|xx--"
+t2 = "----|----|----|--xX"
+bd = "X---|----|X---|X---"
+[[section.fill]]
+sn = "----|X---|x-x-|X.xX"
+t3 = "----|----|-x-x|----"
+bd = "X---|----|X-x-|----"
+
+[[section]]
+name = "Estribillo"
+[section.main]
+rd = "X-x-|X-x-|X-x-|X-x-"
+sn = "----|X---|----|X---"
+bd = "X-x-|----|X-x-|--x-"
+[[section.fill]]
+sn = "----|X---|X-X-|xxxX"
+bd = "X-x-|----|X---|----"
+[[section.fill]]
+sn = "----|X---|----|----"
+t1 = "----|----|xx--|----"
+t2 = "----|----|--xx|----"
+t3 = "----|----|----|xxxX"
+bd = "X-x-|----|X---|X---"

@@ -1,0 +1,26 @@
+name = "Balada"
+tempo = 72
+
+[[section]]
+name = "Estrofa"
+[section.main]
+hh = "x-x-|x-x-|x-x-|x-x-"
+sn = "----|x---|----|x---"
+bd = "X---|---x|X---|----"
+[[section.fill]]
+hh = "x-x-|x-x-|x-x-|----"
+sn = "----|x---|----|----"
+t1 = "----|----|----|x---"
+t2 = "----|----|----|--x-"
+t3 = "----|----|----|---x"
+bd = "X---|---x|X---|----"
+
+[[section]]
+name = "Estribillo"
+[section.main]
+rd = "x-x-|x-x-|x-x-|x-x-"
+sn = "----|X---|----|X---"
+bd = "X---|--xx|X---|--x-"
+[[section.fill]]
+sn = "----|X---|--x-|x-xX"
+bd = "X---|----|X---|----"

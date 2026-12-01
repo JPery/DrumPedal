@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>DrumPedal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p id="audio-hint" role="status" hidden>Toca la pantalla o pulsa una tecla para activar el sonido.</p>
+
+<main>
+  <!-- ------------------------------------------------------------ Directo -->
+  <section id="view-live" class="view">
+    <div class="song-row">
+      <button class="round" data-act="prev_song" aria-label="Canción anterior">◀</button>
+      <div class="song-title">
+        <div id="l-num" class="muted"></div>
+        <div id="l-song"></div>
+        <div id="l-section"></div>
+      </div>
+      <button class="round" data-act="next_song" aria-label="Canción siguiente">▶</button>
+    </div>
+
+    <div id="l-beats" class="beats"></div>
+    <div id="l-flags" class="flags"></div>
+
+    <div class="tempo-row">
+      <button class="round" data-act="tempo_down" aria-label="Tempo menos 1">−</button>
+      <div class="bpm"><span id="l-bpm">–</span><small>BPM</small></div>
+      <button class="round" data-act="tempo_up" aria-label="Tempo más 1">+</button>
+      <button class="tap" data-act="tap">TAP</button>
+    </div>
+
+    <div class="pads">
+      <button class="pad go" data-act="start_stop" id="l-start">INICIO</button>
+      <button class="pad" data-act="fill">FILL</button>
+      <button class="pad" data-act="next_section">SECCIÓN ▶</button>
+      <button class="pad" data-act="mute">MUTE<small>toque: se queda<br>mantener: hasta soltar</small></button>
+    </div>
+    <div class="pads pads-low">
+      <button class="pad" data-act="prev_section">◀ SECCIÓN</button>
+      <button class="pad" data-act="cancel">CANCELAR<small>fill o cambio pendiente</small></button>
+    </div>
+    <label class="check countin"><input id="l-countin" type="checkbox"> Cuenta de entrada <span class="muted">(un compás de baquetas antes de arrancar)</span></label>
+    <p class="muted hint">Teclado: espacio inicio/final · F fill · N/B sección · C o Esc cancelar · [ ] canción · T tap · + − tempo · M mute</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ Setlist -->
+  <section id="view-setlist" class="view" hidden>
+    <h2>Setlist</h2>
+    <ol id="setlist"></ol>
+    <div class="row wrap">
+      <select id="new-style" aria-label="Ritmo de la canción nueva"></select>
+      <button id="add-song" class="primary">Añadir canción</button>
+    </div>
+    <div class="row wrap backup">
+      <button id="export">Exportar copia</button>
+      <button id="import">Importar copia</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="muted">El setlist se guarda en este navegador. Exporta una copia para llevarlo a otro dispositivo o tener un respaldo.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------- Editor -->
+  <section id="view-editor" class="view" hidden></section>
+
+  <!-- ------------------------------------------------------------ Ajustes -->
+  <section id="view-settings" class="view" hidden>
+    <h2>Controlador MIDI</h2>
+    <p id="midi-status" class="muted"></p>
+    <table id="midi-map"></table>
+    <p id="midi-last" class="muted"></p>
+    <p class="muted">Pulsa «Aprender» y después pisa el botón del controlador. Ponlo en modo momentáneo (envía un valor al pisar y 0 al soltar).</p>
+
+    <h2>Sonidos</h2>
+    <ul id="kit"></ul>
+    <div class="row wrap" style="margin-bottom:.6rem">
+      <button id="kit-import">Cargar kit (.zip)</button>
+      <button id="kit-export">Descargar kit</button>
+      <input id="kit-zip" type="file" accept=".zip,application/zip" hidden>
+    </div>
+    <input id="kit-file" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.aiff,.aif,.m4a" hidden>
+    <p class="muted">«Cargar» sustituye un sonido por un archivo tuyo (WAV, MP3, OGG, FLAC…). Se recorta el silencio inicial y se iguala el nivel; ajusta después el volumen de cada uno. «Descargar kit» guarda todos tus sonidos y volúmenes en un solo archivo ZIP, y «Cargar kit» lo recupera en este o en otro dispositivo.</p>
+
+    <h2>General</h2>
+    <label class="slider">Volumen <input id="set-master" type="range" min="0" max="1" step="0.01"></label>
+    <label class="slider">Duración del fill
+      <select id="set-fill">
+        <option value="half">Desde la mitad del compás</option>
+        <option value="beat">Solo el último tiempo</option>
+      </select>
+    </label>
+    <label class="slider">Humanizar <input id="set-humanize" type="range" min="0" max="0.25" step="0.01"></label>
+    <p id="latency" class="muted"></p>
+    <p class="muted">Humanizar varía un poco la fuerza de cada golpe para que no suene tan mecánico.</p>
+  </section>
+  <!-- ------------------------------------------------------------- Manual -->
+  <section id="view-help" class="view" hidden>
+    <h2>Manual de uso</h2>
+    <p class="muted">Toca un apartado para abrirlo.</p>
+
+    <details open>
+      <summary>Primeros pasos</summary>
+      <ol>
+        <li>Toca <b>INICIO</b>: suena un compás de baquetas y arranca el ritmo.</li>
+        <li>Toca <b>FILL</b> cuando quieras un redoble; cae solo al final del compás.</li>
+        <li>Toca <b>SECCIÓN ▶</b> para pasar de estrofa a estribillo.</li>
+        <li>Toca <b>FINAL</b> (el mismo botón de inicio) para terminar con remate.</li>
+      </ol>
+      <p>No hace falta pulsar con precisión: todos los cambios esperan a su sitio en el compás.</p>
+      <p>El navegador solo deja sonar a la página después de que toques la pantalla o una tecla. Mientras no lo hagas verás una franja naranja arriba, y el pedal MIDI no hará nada. Toca cualquier cosa una vez antes de empezar.</p>
+    </details>
+
+    <details>
+      <summary>Pantalla Directo</summary>
+      <dl>
+        <dt>INICIO / FINAL / PARAR</dt>
+        <dd>Parado, arranca el ritmo (con un compás de cuenta si la casilla «Cuenta de entrada» está marcada). Sonando, el botón pasa a FINAL: mete un fill hasta acabar el compás, da un golpe de plato y bombo en el 1 y se para. Durante la cuenta, durante el final o con el mute puesto dice PARAR y corta en seco.</dd>
+        <dt>FILL</dt>
+        <dd>Una pulsación: redoble desde la mitad del compás hasta el final. Dos pulsaciones: el compás entero desde ese momento. Si pulsas pasada la mitad, el fill empieza al momento, así que pulsando tarde sale más corto. Si lo <b>mantienes pulsado</b>, el redoble empieza al momento y se repite sin parar, también de un compás al siguiente; al soltar, termina ese compás con el fill y vuelve el ritmo. Después de cada fill suena un plato en el 1. Si pulsas cuando el compás ya está acabando, el fill pasa al compás siguiente. Cada sección puede tener varios fills y se van alternando. Si prefieres fills más cortos, en Ajustes → General puedes poner «Duración del fill» en «Solo el último tiempo»; entonces la segunda pulsación lo alarga a medio compás y la tercera al compás entero.</dd>
+        <dt>SECCIÓN ▶</dt>
+        <dd>Pasa a la sección siguiente al empezar el próximo compás, con un fill de transición. Tras la última vuelve a la primera. Si te arrepientes, sigue pulsando hasta volver a la actual y el cambio se cancela.</dd>
+        <dt>◀ SECCIÓN</dt>
+        <dd>Lo mismo hacia atrás: vuelve a la sección anterior al empezar el próximo compás.</dd>
+        <dt>CANCELAR</dt>
+        <dd>Deshace lo que esté pedido y todavía no haya pasado: el fill de este compás (también uno automático que no quieras), el cambio de sección o de canción pendiente, y el final si pulsaste FINAL por error. Se ilumina cuando hay algo que cancelar. Si lo cancelado es un cambio de sección automático, la sección se repite otra vuelta entera antes de volver a intentarlo.</dd>
+        <dt>MUTE</dt>
+        <dd>La batería calla pero el compás sigue contando, así que al volver entra en su sitio. Con un toque corto el mute se queda puesto y otro toque lo quita. Si lo mantienes pulsado, dura solo mientras pulsas: al soltar vuelve la batería.</dd>
+        <dt>◀ ▶ (junto al título)</dt>
+        <dd>Canción anterior y siguiente del setlist. Parado, cambia al momento. Sonando, entra en el compás siguiente con el tempo de la nueva canción.</dd>
+        <dt>− / + / TAP</dt>
+        <dd>Suben o bajan el tempo de uno en uno, entre 30 y 400 BPM. Con TAP marcas el tempo pulsando a ritmo (dos pulsaciones bastan; con más afina). Estos cambios son solo para el momento: al cambiar de canción vuelve su tempo guardado, que se edita en Setlist.</dd>
+        <dt>Cuenta de entrada</dt>
+        <dd>Si está marcada, antes de arrancar suena un compás de baquetas. Se guarda por canción.</dd>
+        <dt>Indicadores</dt>
+        <dd>Los círculos marcan el tiempo del compás (el primero en blanco). Debajo aparece el número de compás y los avisos CUENTA, FILL, MUTE y FINAL.</dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary>Setlist</summary>
+      <p>Cada fila es una canción. Todo se guarda al momento y se puede cambiar sin parar la música.</p>
+      <dl>
+        <dt>Número</dt><dd>Tócalo para poner esa canción como actual.</dd>
+        <dt>Título y BPM</dt><dd>Se escriben directamente en la fila. El BPM es siempre un número entero.</dd>
+        <dt>Asa ⠿ y flechas ▲ ▼</dt><dd>Arrastra el asa, o usa las flechas, para cambiar el orden.</dd>
+        <dt>Ritmo</dt><dd>Abre el editor de ritmos de esa canción.</dd>
+        <dt>Duplicar y Borrar</dt><dd>Duplicar crea una copia justo debajo. Siempre tiene que quedar al menos una canción.</dd>
+        <dt>Añadir canción</dt><dd>Elige en el desplegable de qué ritmo parte y pulsa el botón; luego ponle título y tempo.</dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary>Editor de ritmos</summary>
+      <p>Una canción tiene una o varias <b>secciones</b> (estrofa, estribillo…). Cada sección tiene un <b>ritmo</b>, que se repite, y los <b>fills</b> que quieras.</p>
+      <dl>
+        <dt>La rejilla</dt><dd>Cada fila es un instrumento y cada columna un paso del compás. Toca una casilla para ir cambiándola: normal, acento, suave y vacía. Con clic derecho (o pulsación larga en pantallas táctiles) se vacía directamente.</dd>
+        <dt>Pestañas de sección</dt><dd>Toca una para editarla. Arrastra la pestaña, o usa ◀ ▶, para cambiar el orden. Debajo puedes cambiarle el nombre, duplicarla o borrarla. «+ sección» añade una vacía.</dd>
+        <dt>Fill auto</dt><dd>Cada sección puede meter un fill sola cada 2, 4, 8, 12 o 16 compases, contando desde que empieza la sección. Si metes un fill a mano, la cuenta empieza de nuevo desde ese fill, para que el automático no te pise. Si la sección no tiene ningún fill, el ritmo no cambia y solo suena el plato en el compás siguiente: sirve para tener un plato cada N compases. Puedes seguir pulsando FILL por tu cuenta.</dd>
+        <dt>Siguiente sección tras N compases</dt><dd>Si escribes un número, la sección pasa sola a la siguiente al cumplir esos compases, con su fill de transición, como si pulsaras SECCIÓN ▶ en el último compás. Tras la última sección vuelve a la primera. Déjalo vacío para cambiar solo a mano. En Directo verás la cuenta («sección 3/8») y puedes adelantar el cambio con el botón cuando quieras.</dd>
+        <dt>Ritmo, Fill 1, Fill 2…</dt><dd>Eligen qué estás editando. «+ fill» crea un fill ya escrito: el ritmo de la sección con un redoble al final. Cada vez sale un redoble distinto, generado al azar, y puedes retocarlo a mano. Si no te convence, bórralo y añade otro. Si una sección no tiene ningún fill, al pulsar FILL el ritmo sigue igual y solo suena el plato en el compás siguiente.</dd>
+        <dt>Cómo se escribe un fill</dt><dd>Como un compás entero, pero al pulsar FILL solo suena su final: normalmente la segunda mitad del compás. Lo importante es la parte derecha de la rejilla.</dd>
+        <dt>Tiempos por compás y subdivisión</dt><dd>Por ejemplo 4 tiempos en semicorcheas (4/4) o 4 tiempos en tresillos (12/8). Al acortar el compás, el ritmo se recorta por el final; al alargarlo, se repite para llenar los tiempos nuevos. De cada fill se conserva el redoble del final y todo lo anterior pasa a ser una copia del ritmo, así que conviene fijar el compás antes de dibujar un fill que ocupe el compás entero. La fila de números de arriba marca dónde empieza cada tiempo.</dd>
+        <dt>Swing</dt><dd>Retrasa los pasos pares para dar balanceo. Solo actúa en corcheas y semicorcheas.</dd>
+        <dt>Inicio / final y Fill</dt><dd>Están arriba para escuchar lo que editas. Los cambios suenan al momento.</dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary>Controlador MIDI</summary>
+      <ol>
+        <li>Conecta el controlador por USB, o emparéjalo por Bluetooth desde los ajustes del sistema (no desde la web).</li>
+        <li>Entra en <b>Ajustes</b>: debe aparecer su nombre bajo «Controlador MIDI».</li>
+        <li>En la acción que quieras, pulsa <b>Aprender</b> y pisa el botón del controlador.</li>
+      </ol>
+      <p>Una acción puede tener varios botones; «Quitar» borra los que tenga. «Última señal recibida» sirve para comprobar que el controlador llega.</p>
+      <p>Pon el controlador en modo <b>momentáneo</b> (envía un valor al pisar y 0 al soltar). En modo interruptor, una de cada dos pisadas no haría nada.</p>
+      <p>Mantener pisado el fill alarga el redoble hasta que sueltas. Para eso el controlador tiene que avisar al soltar: con notas o controles en modo momentáneo funciona; con cambios de programa, no.</p>
+      <p>La acción de mute normal funciona como el botón de pantalla: pisada corta, se queda; mantenida, hasta soltar. «Mute (alternar siempre)» cambia en cada pisada sin mirar cuánto dura, y es la que conviene con controladores que no avisan al soltar.</p>
+      <p>Web MIDI funciona en Chrome, Edge y Firefox. No existe en Safari ni en ningún navegador de iPhone o iPad.</p>
+    </details>
+
+    <details>
+      <summary>Sonidos propios y volumen</summary>
+      <p>En <b>Ajustes → Sonidos</b>, cada instrumento tiene:</p>
+      <dl>
+        <dt>Deslizador</dt><dd>Su volumen dentro de la mezcla.</dd>
+        <dt>Probar</dt><dd>Lo hace sonar suelto.</dd>
+        <dt>Cargar</dt><dd>Lo sustituye por un archivo de audio tuyo (WAV, MP3, OGG, FLAC…) de hasta 20 MB. Se recorta el silencio inicial, se iguala el nivel y se usan como mucho los primeros 8 segundos.</dd>
+        <dt>Quitar</dt><dd>Vuelve al sonido original.</dd>
+      </dl>
+      <p><b>Descargar kit</b> guarda en un solo archivo ZIP todos los sonidos que hayas cargado, junto con los volúmenes. <b>Cargar kit (.zip)</b> lo recupera en este o en otro dispositivo: los instrumentos que trae el archivo sustituyen a los actuales y el resto vuelve al sonido original.</p>
+      <p>También puedes preparar el ZIP a mano: basta con que los archivos se llamen <code>bd</code> (bombo), <code>sn</code> (caja), <code>hh</code> (charles), <code>oh</code> (charles abierto), <code>cr</code> (crash), <code>rd</code> (ride), <code>t1</code>, <code>t2</code>, <code>t3</code> (toms) y <code>st</code> (baquetas), con su extensión: <code>bd.wav</code>, <code>sn.mp3</code>…</p>
+      <p>En «General» están el volumen global, la duración del fill (desde la mitad del compás o solo el último tiempo; vale también para los fills automáticos, los de cambio de sección y el del final) y «Humanizar», que varía un poco la fuerza de cada golpe.</p>
+    </details>
+
+    <details>
+      <summary>Guardado, copias y uso sin conexión</summary>
+      <p>El setlist, el mapeo MIDI, los volúmenes y tus sonidos se guardan en <b>este navegador</b> de este dispositivo. Si borras los datos del sitio, se pierden.</p>
+      <p><b>Exportar copia</b> (en Setlist) descarga un archivo con las canciones y el mapeo MIDI. <b>Importar copia</b> sustituye el setlist actual por el del archivo. Los sonidos propios no van en esa copia: se llevan aparte con «Descargar kit» y «Cargar kit», en Ajustes.</p>
+      <p>Una vez abierta, la web sigue funcionando sin conexión. Si el navegador ofrece «Instalar» o «Añadir a pantalla de inicio», puedes usarla como una app.</p>
+    </details>
+
+    <details>
+      <summary>Atajos de teclado</summary>
+      <table class="keys">
+        <tr><td><kbd>Espacio</kbd></td><td>Inicio / final</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Fill</td></tr>
+        <tr><td><kbd>N</kbd> <kbd>B</kbd></td><td>Sección siguiente / anterior</td></tr>
+        <tr><td><kbd>]</kbd> <kbd>[</kbd></td><td>Canción siguiente / anterior</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Tap tempo</td></tr>
+        <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Tempo ±1</td></tr>
+        <tr><td><kbd>C</kbd> <kbd>Esc</kbd></td><td>Cancelar el fill o el cambio pendiente</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Mute (toque: se queda; mantener: hasta soltar)</td></tr>
+      </table>
+      <p class="muted">No actúan mientras escribes en un campo de texto.</p>
+    </details>
+
+    <details>
+      <summary>Si algo no va</summary>
+      <dl>
+        <dt>No suena nada</dt><dd>Toca la pantalla una vez (franja naranja arriba). Revisa el volumen en Ajustes → General y el del dispositivo.</dd>
+        <dt>El pedal no hace nada</dt><dd>Comprueba que aparece en Ajustes y que «Última señal recibida» cambia al pisar. Si no aparece, revisa el emparejado en el sistema y el permiso de MIDI del navegador para esta página.</dd>
+        <dt>Una de cada dos pisadas no responde</dt><dd>El controlador está en modo interruptor; cámbialo a momentáneo.</dd>
+        <dt>El sonido llega con retraso</dt><dd>Los fills y los cambios de sección esperan a su sitio en el compás; eso es intencionado. Si lo que se retrasa es todo (también «Probar» en Ajustes → Sonidos), el retraso lo pone la salida de audio: míralo en Ajustes → General, «Retraso del audio». Usa salida por cable en vez de Bluetooth y cierra otras aplicaciones que usen el sonido.</dd>
+        <dt>Se oyen chasquidos o cortes</dt><dd>Cierra otras pestañas y aplicaciones pesadas. Con auriculares Bluetooth, además, hay un retraso que no depende de la web.</dd>
+        <dt>Un sonido mío entra tarde o flojo</dt><dd>Vuelve a cargarlo desde un archivo sin silencio al principio y ajusta su deslizador.</dd>
+      </dl>
+    </details>
+  </section>
+</main>
+
+<nav>
+  <button data-view="live" class="on">Directo</button>
+  <button data-view="setlist">Setlist</button>
+  <button data-view="settings">Ajustes</button>
+  <button data-view="help" class="info" aria-label="Manual de uso" title="Manual de uso"><span>i</span></button>
+</nav>
+
+<dialog id="modal" aria-labelledby="modal-text">
+  <p id="modal-text"></p>
+  <div class="row">
+    <button id="modal-cancel">Cancelar</button>
+    <button id="modal-ok" class="primary">Aceptar</button>
+  </div>
+</dialog>
+
+<script src="presets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

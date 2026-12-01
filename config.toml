@@ -1,0 +1,31 @@
+[audio]
+device = ""        # nombre o número (ver: python -m drumpedal --list-devices); vacío = salida por defecto
+samplerate = 44100
+blocksize = 256    # más bajo = menos latencia; súbelo a 512 si oyes chasquidos
+master = 0.7       # volumen general
+humanize = 0.06    # variación aleatoria de intensidad (0 = máquina pura)
+kit = ""           # carpeta con bd.wav, sn.wav, hh.wav... para usar tus propios sonidos
+
+[midi]
+port = ""          # parte del nombre del controlador; vacío = todos los conectados
+
+# Qué hace cada botón del controlador. Averigua qué envía el tuyo con:
+#   python -m drumpedal --midi-monitor
+# Claves: "cc:N" (control change), "note:N" (nota), "pc:N" (program change)
+# Acciones: start_stop, fill, next_section, prev_section, next_song, prev_song,
+#           tap, tempo_up, tempo_down, mute (mantener pulsado), mute_toggle
+[midi.map]
+"cc:20" = "start_stop"
+"cc:21" = "fill"
+"cc:22" = "next_section"
+"cc:23" = "tap"
+"cc:24" = "mute"
+"cc:25" = "next_song"
+
+# Solo en Raspberry Pi: pulsadores entre el pin GPIO (numeración BCM) y masa (GND).
+# Descomenta para activarlos.
+# [gpio.map]
+# "17" = "start_stop"
+# "27" = "fill"
+# "22" = "next_section"
+# "23" = "tap"

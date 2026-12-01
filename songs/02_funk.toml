@@ -1,0 +1,25 @@
+name = "Funk"
+tempo = 96
+
+[[section]]
+name = "Estrofa"
+[section.main]
+hh = "X.x.|X.x.|X.x.|X.--"
+oh = "----|----|----|--x-"
+sn = "----|X--.|-.--|X--."
+bd = "X--x|----|--X-|-x--"
+[[section.fill]]
+sn = "----|X--.|-.xx|X-xx"
+bd = "X--x|----|--X-|-x--"
+[[section.fill]]
+sn = "----|X---|xx-x|x-xX"
+bd = "X--x|----|X---|-x--"
+
+# Esta sección no define fills: se usa el redoble genérico caja -> toms.
+[[section]]
+name = "Estribillo"
+[section.main]
+hh = "x---|x---|x---|x---"
+oh = "--x-|--x-|--x-|--x-"
+sn = "----|X--.|----|X-.-"
+bd = "X--x|--x-|X--x|----"

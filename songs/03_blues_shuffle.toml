@@ -1,0 +1,27 @@
+# Compás de 12/8: 4 tiempos de 3 pasos (tresillos).
+name = "Blues shuffle"
+tempo = 92
+beats = 4
+steps_per_beat = 3
+
+[[section]]
+name = "Estrofa"
+[section.main]
+hh = "x-x|x-x|x-x|x-x"
+sn = "---|X--|---|X--"
+bd = "X--|--x|X--|---"
+[[section.fill]]
+sn = "---|X--|xxx|---"
+t1 = "---|---|---|xx-"
+t3 = "---|---|---|--X"
+bd = "X--|---|X--|---"
+
+[[section]]
+name = "Solo"
+[section.main]
+rd = "X-x|X-x|X-x|X-x"
+sn = "---|X--|---|X--"
+bd = "X--|--x|X-x|---"
+[[section.fill]]
+sn = "---|X--|x-x|xxX"
+bd = "X--|---|X--|---"
